@@ -1,4 +1,4 @@
-# 🧑‍🤝‍🧑 마니또 SNS - Matching System
+# 마니또 SNS - Matching System
 <img width="700" alt="스크린샷 2025-05-14 오후 1 36 21" src="https://github.com/user-attachments/assets/c8618423-86e3-44e3-a12a-b7bde7ddee6d" />
 
 
