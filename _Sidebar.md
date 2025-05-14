@@ -24,3 +24,6 @@
 
 # 📚 Wiki 문서
 - [AI_WIKI](AI_WIKI)
+- [조사_Jay](Jay)
+- [조사_Joy](Joy)
+- [조사_Aiden](Aiden)
