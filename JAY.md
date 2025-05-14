@@ -74,3 +74,153 @@ flowchart LR
   I --> B
   J[Monitoring & Logging] --> A
   J --> D
+```
+# 매칭·추천 시스템 AI 기법 정리
+
+> 매칭 및 추천 시스템에 널리 사용되는 주요 AI 기술 7가지 분류별 상세 설명
+
+---
+
+## 목차
+
+1. [협업 필터링 (Collaborative Filtering)](#1-협업-필터링-collaborative-filtering)  
+2. [콘텐츠 기반 필터링 (Content-Based Filtering)](#2-콘텐츠-기반-필터링-content-based-filtering)  
+3. [하이브리드 & 앙상블 (Hybrid & Ensemble)](#3-하이브리드--앙상블-hybrid--ensemble)  
+4. [그래프 기반 기법 (Graph-Based Methods)](#4-그래프-기반-기법-graph-based-methods)  
+5. [시퀀스 & 세션 기반 추천 (Sequential & Session-Based)](#5-시퀀스--세션-기반-추천-sequential--session-based)  
+6. [강화학습 & 밴딧 (Reinforcement Learning & Bandits)](#6-강화학습--밴딧-reinforcement-learning--bandits)  
+7. [LLM·생성형 AI (LLM & Generative AI)](#7-llmㆍ생성형-ai-llm--generative-ai)  
+
+---
+
+## 1. 협업 필터링 (Collaborative Filtering)
+
+### 1.1 Matrix Factorization (MF)
+- **개념**: 사용자–아이템 평점 행렬을 저차원 잠재공간으로 분해  
+- **대표 기법**: SVD, Alternating Least Squares(ALS)  
+- **장점**:  
+  - 잡음 제거 효과  
+  - 대규모 암묵/명시적 피드백 학습에 최적화  
+
+### 1.2 Neural Collaborative Filtering (NCF)
+- **구성**:  
+  1. GMF(Generic MF)  
+  2. MLP(Multi-Layer Perceptron)  
+- **특징**:  
+  - 선형 MF 한계 극복  
+  - 비선형 상호작용 학습  
+
+### 1.3 Implicit Feedback MF
+- **암묵적 피드백**: 클릭·뷰·스와이프 등  
+- **기법**: Spark ML의 ALS(Implicit ALS)  
+- **특징**:  
+  - 명시적 평점 없이도 높은 성능  
+  - 대규모 로그에 확장성 우수  
+
+---
+
+## 2. 콘텐츠 기반 필터링 (Content-Based Filtering)
+
+### 2.1 TF-IDF / BM25
+- **원리**: 단어 빈도(TF) × 역문헌빈도(IDF)  
+- **BM25**: 길이 보정 및 포화 효과 적용
+
+### 2.2 Sentence-Transformer (SBERT)
+- **구성**: Siamese BERT 구조  
+- **용도**: 문장／프로필 유사도 계산  
+- **장점**: 의미 기반 추천 가능
+
+### 2.3 Vision-Transformer / CNN
+- **용도**: 이미지 임베딩 추출  
+- **검색**: Faiss 등 유사도 검색 라이브러리 활용
+
+---
+
+## 3. 하이브리드 & 앙상블 (Hybrid & Ensemble)
+
+### 3.1 Factorization Machines (FM)
+- **원리**: 고차원 희소 피처 간 이차 상호작용 모델링  
+- **응용**: 추천, 분류, 회귀
+
+### 3.2 LightGBM / XGBoost
+- **구성**: MF 점수 + 전통 피처(연령·거리 등)  
+- **용도**: 순위 학습, 랭킹 모델
+
+### 3.3 Wide & Deep
+- **구성**:  
+  - **Wide**: 선형 기억(메모리제이션)  
+  - **Deep**: 비선형 일반화  
+- **사례**: Google Play 앱 추천
+
+---
+
+## 4. 그래프 기반 기법 (Graph-Based Methods)
+
+### 4.1 Graph Neural Networks (GNN)
+- **원리**: 사용자–아이템 이분 그래프 이웃 집계  
+- **사례**: LightGCN
+
+### 4.2 Knowledge Graph Embedding
+- **모델**: TransE, RotatE  
+- **용도**: 관심사·속성·관계 임베딩
+
+---
+
+## 5. 시퀀스 & 세션 기반 추천 (Sequential & Session-Based)
+
+### 5.1 Transformer 기반 (SASRec, BERT4Rec)
+- **SASRec**: Self-Attention으로 핵심 아이템 선택  
+- **BERT4Rec**: 마스킹 학습, 양방향 컨텍스트 활용
+
+### 5.2 RNN / CNN 계열 (GRU4Rec, NextItNet)
+- **GRU4Rec**: 세션별 RNN 추천  
+- **NextItNet**: Dilated CNN + Residual 블록
+
+---
+
+## 6. 강화학습 & 밴딧 (Reinforcement Learning & Bandits)
+
+### 6.1 Multi-Armed Bandit
+- **알고리즘**: ε-greedy, UCB  
+- **용도**: 실시간 탐색-활용 균형
+
+### 6.2 Deep RL
+- **모델**: DQN, DDPG  
+- **목표**: 장기적 사용자 만족도(LTV) 최적화
+
+---
+
+## 7. LLM·생성형 AI (LLM & Generative AI)
+
+### 7.1 Prompt 기반 추천
+- **원리**: 프로필·컨텍스트 → 자연어 질문  
+- **장점**:  
+  - 설명 가능성(투명성)  
+  - 피처 엔지니어링 최소화
+
+### 7.2 RAG (Retrieval-Augmented Generation)
+- **구성**:  
+  1. 문서/DB 검색  
+  2. LLM 입력 + 강화된 컨텍스트  
+- **활용**: K-RagRec, RALLRec+ 등 하이브리드 추천
+
+---
+
+> **구현 단계 예시**  
+> 1. 후보 생성 (CF, 콘텐츠, 시퀀스 등)  
+> 2. 랭킹(ML·앙상블·밴딧)  
+> 3. 실시간 재학습 & A/B 테스트
+
+```mermaid
+flowchart LR
+  A[API Gateway] --> B[User Service]
+  A --> C[Geo & Activity]
+  A --> D[Matching Engine]
+  D --> E[Recommendation]
+  E --> F[Notification]
+  D --> G[Messaging]
+  H[Analytics & ML] --> D
+  I[Cache & Search] --> D
+  J[Monitoring] --> A
+  J --> D
+
