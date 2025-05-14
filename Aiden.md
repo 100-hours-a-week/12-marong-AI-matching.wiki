@@ -13,7 +13,7 @@
 
 ## 전체 구조 흐름
 
-### 1️⃣ Siamese Network
+### Siamese Network
 
 - 입력: 유저 A의 성향 임베딩 (MBTI, 취미, 관심사 등)
 - 출력: 가장 유사한 기존 유저 B
