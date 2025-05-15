@@ -169,3 +169,165 @@ A —(유사)→ B —(과거 매칭)→ C, D
 
 이러한 모델들을 헝가리안 매칭과 결합하면,  
 단순 선호 기반을 넘어서 **정교한 추론과 최적 배정이 가능한 지능형 매칭 시스템**을 만들 수 있습니다.
+
+---
+## MBTI 궁합표의 초기 매칭 활용 방안
+
+초기에는 사용자에 대한 정보가 부족하기 때문에,  
+**MBTI 궁합표**를 기반으로 한 유사도 점수는 직접 매칭과 간접 매칭의 **출발점**으로 매우 유용하게 작동할 수 있습니다.
+
+---
+
+### 직접 매칭에서의 활용
+
+- MBTI 궁합표를 기반으로 **S_direct 초기 행렬**을 생성
+- 유저 A와 유저 B의 궁합 점수는 0~1 사이의 값으로 정규화
+- 점수가 높을수록 더 잘 어울리는 관계라고 판단
+- 이후 Hungarian 알고리즘의 입력으로 사용할 수 있도록 **비용 행렬로 변환**:
+
+```python
+cost_direct = 1 - normalize(S_direct)
+```
+
+---
+
+### 간접 매칭에서의 활용
+
+- A와 유사한 유저군 B₁, B₂, ..., Bₖ을 찾을 때에도 MBTI 궁합 기반 유사도 사용 가능
+- 이 유저군이 선호했던 대상 C와의 궁합을 다시 MBTI로 평가
+- A와 C 사이의 **간접 점수 계산** 예시:
+
+```text
+score(A, C) = 평균(MBTI_sim(A, Bᵢ) × MBTI_sim(Bᵢ, C))
+```
+
+- 이 값을 `S_indirect` 초기 버전으로 활용 가능
+
+---
+
+### 직접 + 간접 점수의 통합
+
+- MBTI 궁합 기반 직접/간접 점수를 결합하여 초기 `score_total`을 생성:
+
+```python
+score_total = α * S_direct + (1 - α) * S_indirect
+```
+
+- 이후 이 통합 점수를 기반으로 Hungarian 알고리즘을 적용
+
+---
+
+### 활용 시나리오
+
+| 상황 | MBTI 궁합표 활용 |
+|------|------------------|
+| 신규 유저 | 기본적인 직접 매칭 점수 제공 |
+| cold start | 직접/간접 모두 초기 점수 구성 |
+| 질문 기반 선호가 없는 경우 | fallback 유사도 정보 제공 |
+| 추천 초기 가중치 설정 | α ≈ 0.8~1.0 (직접 점수 우세) |
+
+---
+
+### 예제: MBTI 궁합표 기반 점수 행렬 초기화
+
+```python
+# 예: MBTI 궁합표 딕셔너리 기반
+mbti_scores = {
+    ("INFP", "ENFJ"): 0.9,
+    ("INFP", "ESTJ"): 0.3,
+    # ...
+}
+
+# 유저 목록
+users = ["A", "B", "C"]
+mbti_types = {"A": "INFP", "B": "ENFJ", "C": "ESTJ"}
+
+# 초기 S_direct 구성
+S_direct = [[mbti_scores.get((mbti_types[u1], mbti_types[u2]), 0.5)
+             for u2 in users] for u1 in users]
+```
+
+### MBTI 궁합표를 사용하기 전 주의점
+- 삼각 역설에 유의해야 함: 예시로 아래 그림을 보면 INTP는 INTJ와 유사하고 INTJ는 ESFP와 궁합이 잘 맞음. 반면에 INTP은 ESFP와 궁합이 매우 상극인 경우 간접 추천의 의미는 없음.
+<img width="856" alt="스크린샷 2025-05-15 오후 2 29 04" src="https://github.com/user-attachments/assets/e590396f-4946-4f9e-a150-fd318c937436" />
+
+**예시**
+
+- MBTI 궁합표가 좋은 궁합뿐 아니라 **싫은 궁합까지 명시**하는 경우,  
+   위와 같은 삼각 역설이 발생할 가능성이 더 커짐.
+
+   - 만약 A가 B를 좋아하고, B는 C를 좋아하지만,  
+   A는 C를 명백히 싫어한다고 되어 있다면, 간접 추천의 논리가 무너짐.
+
+   - 또한 어떤 MBTI가 다른 MBTI와의 관계를 모두 명확히 알고 있다면,  
+   간접 추천을 할 의미가 없음. 왜냐하면 **모든 관계를 명시한 직접 점수가 이미 존재**하기 때문임.
+
+- 따라서 어떤 MBTI가 좋아하는 MBTI에 대한 궁합표상 정보 이외의 나머지 정보는 '모름'으로 간주하는 것이 대안적 방법이 될 수 있음.
+
+## 그래프 기반 삼각 역설 검증 예시
+
+## 1. 준비: MBTI 궁합표 (예시)
+```
+python
+mbti_list = ['INTP', 'INTJ', 'ENFP', 'ESFP', 'INFJ']
+
+# 궁합표 (0.0 ~ 1.0 사이의 친밀도)
+compatibility = {
+    ('INTP', 'INTJ'): 0.9,
+    ('INTJ', 'ENFP'): 0.9,
+    ('INTP', 'ENFP'): 0.6,   # 약간 낮지만 OK
+    ('ENFP', 'ESFP'): 0.9,
+    ('INTP', 'ESFP'): 0.2,   # ❌ 삼각 역설 발생
+    ('INTP', 'INFJ'): 0.9,
+    ('ENFP', 'INFJ'): 0.9,
+    ('INTJ', 'INFJ'): 0.9
+}
+
+# 대칭 보장
+for (a, b), v in list(compatibility.items()):
+    compatibility[(b, a)] = v
+```
+
+## 2. 삼각 역설 검출 코드
+```
+python
+
+# 임계값 설정
+STRONG = 0.8
+WEAK = 0.3
+
+triangular_paradox = []
+
+for a in mbti_list:
+    for b in mbti_list:
+        for c in mbti_list:
+            if a == b or b == c or a == c:
+                continue
+
+            ab = compatibility.get((a, b), 0.5)
+            bc = compatibility.get((b, c), 0.5)
+            ac = compatibility.get((a, c), 0.5)
+
+            if ab >= STRONG and bc >= STRONG and ac <= WEAK:
+                triangular_paradox.append((a, b, c, ab, bc, ac))
+```
+
+## 3. 출력 예시
+```
+python
+for a, b, c, ab, bc, ac in triangular_paradox:
+    print(f"⚠️ 삼각 역설: {a}↔{b}={ab:.1f}, {b}↔{c}={bc:.1f}, {a}↔{c}={ac:.1f}")
+```
+
+```
+출력 예:
+⚠️ 삼각 역설: INTP↔INTJ=0.9, INTJ↔ENFP=0.9, INTP↔ENFP=0.6
+⚠️ 삼각 역설: INTP↔ENFP=0.6, ENFP↔ESFP=0.9, INTP↔ESFP=0.2
+```
+---
+
+### 참고
+
+- MBTI 궁합표는 초기 점수 추정에 유용하며, 다른 임베딩 기반 점수와 쉽게 통합될 수 있습니다.
+- 이후 사용자의 활동 데이터를 통해 점수를 보완하거나, 임베딩 모델 학습을 통해 정교화할 수 있습니다.
+---
